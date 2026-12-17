@@ -46,6 +46,7 @@ function App() {
   const [editingEmployee, setEditingEmployee] = useState(null)
   const [form, setForm] = useState(emptyForm)
   const [saving, setSaving] = useState(false)
+  const [activeNav, setActiveNav] = useState('Overview')
 
   const loadEmployees = async () => {
     setLoading(true)
@@ -65,6 +66,15 @@ function App() {
   useEffect(() => {
     loadEmployees()
   }, [])
+
+  useEffect(() => {
+    if (!modalOpen) return undefined
+    const handleEscape = (event) => {
+      if (event.key === 'Escape' && !saving) setModalOpen(false)
+    }
+    window.addEventListener('keydown', handleEscape)
+    return () => window.removeEventListener('keydown', handleEscape)
+  }, [modalOpen, saving])
 
   const departments = useMemo(
     () => [...new Set(employees.map((employee) => employee.department).filter(Boolean))].sort(),
@@ -92,12 +102,33 @@ function App() {
   const openEdit = (employee) => {
     setEditingEmployee(employee)
     setForm({
-      ...employee,
+      Employee_name: employee.Employee_name || '',
       id: String(employee.id),
-      salary: String(employee.salary),
+      email: employee.email || '',
+      mobile_number: employee.mobile_number || '',
+      department: employee.department || '',
+      designation: employee.designation || '',
+      salary: employee.salary == null ? '' : String(employee.salary),
       date_of_joining: employee.date_of_joining ? employee.date_of_joining.slice(0, 10) : '',
+      status: employee.status || 'Active',
     })
     setModalOpen(true)
+  }
+
+  const handleNav = (item) => {
+    setActiveNav(item)
+    if (item === 'Overview') {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    } else if (item === 'Employees') {
+      document.querySelector('.search-box input')?.focus()
+    } else if (item === 'Departments') {
+      document.querySelector('.filters select')?.focus()
+    }
+  }
+
+  const formatCurrency = (value) => {
+    const amount = Number(value)
+    return Number.isFinite(amount) ? `₹${amount.toLocaleString('en-IN')}` : '—'
   }
 
   const closeModal = () => {
@@ -157,9 +188,9 @@ function App() {
           <span>PeopleOS</span>
         </div>
         <nav aria-label="Main navigation">
-          <button className="nav-item active" type="button"><Icon name="grid" /><span>Overview</span></button>
-          <button className="nav-item" type="button"><Icon name="people" /><span>Employees</span></button>
-          <button className="nav-item" type="button"><Icon name="building" /><span>Departments</span></button>
+          <button className={`nav-item ${activeNav === 'Overview' ? 'active' : ''}`} type="button" onClick={() => handleNav('Overview')}><Icon name="grid" /><span>Overview</span></button>
+          <button className={`nav-item ${activeNav === 'Employees' ? 'active' : ''}`} type="button" onClick={() => handleNav('Employees')}><Icon name="people" /><span>Employees</span></button>
+          <button className={`nav-item ${activeNav === 'Departments' ? 'active' : ''}`} type="button" onClick={() => handleNav('Departments')}><Icon name="building" /><span>Departments</span></button>
         </nav>
         <div className="sidebar-footer">
           <div className="avatar">AG</div>
@@ -195,7 +226,7 @@ function App() {
           </article>
           <article className="stat-card">
             <div className="stat-icon amber">₹</div>
-            <div><span>Monthly payroll</span><strong>₹{monthlyPayroll.toLocaleString('en-IN')}</strong></div>
+            <div><span>Monthly payroll</span><strong>{formatCurrency(monthlyPayroll)}</strong></div>
           </article>
         </section>
 
@@ -240,13 +271,13 @@ function App() {
                     <td>
                       <div className="employee-cell">
                         <div className="employee-avatar">{employee.Employee_name?.split(' ').map((part) => part[0]).join('').slice(0, 2).toUpperCase()}</div>
-                        <div><strong>{employee.Employee_name}</strong><span>{employee.email}</span></div>
+                        <div><strong>{employee.Employee_name}</strong><span>{employee.email || 'Email not provided'}</span></div>
                       </div>
                     </td>
                     <td>{employee.department}</td>
-                    <td>{employee.designation}</td>
+                    <td>{employee.designation || '—'}</td>
                     <td><span className={`status ${employee.status?.toLowerCase()}`}>{employee.status}</span></td>
-                    <td>₹{Number(employee.salary).toLocaleString('en-IN')}</td>
+                    <td>{formatCurrency(employee.salary)}</td>
                     <td>
                       <div className="row-actions">
                         <button type="button" onClick={() => openEdit(employee)} aria-label={`Edit ${employee.Employee_name}`}><Icon name="edit" size={17} /></button>
