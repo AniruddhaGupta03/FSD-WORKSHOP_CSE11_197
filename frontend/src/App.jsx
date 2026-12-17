@@ -13,6 +13,7 @@ function App() {
           <a href="#collection">Collection</a>
           <a href="#about">About</a>
           <a href="/api">API Tester</a>
+          <a href="/signup">Sign up</a>
         </nav>
         <button type="button" className="cart-button" aria-label="Open reading list">
           Reading list <span>0</span>
@@ -30,6 +31,7 @@ function App() {
           <div className="cta-row">
             <a href="#collection" className="primary-btn">Browse collection</a>
             <a href="/api" className="secondary-btn">API demo</a>
+            <a href="/signup" className="secondary-btn">Sign up</a>
           </div>
 
           <div className="stats-row" aria-label="Store highlights">
